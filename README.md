@@ -35,7 +35,7 @@ nmap -sV -p 21,80,139,445 192.168.56.102
 ```
 ---
 
-### 3. Wordlists Utilizadas
+## 3. Wordlists Utilizadas
 Para manter os testes rápidos, determinísticos e reproduzíveis no ambiente de estudo, foram criadas listas reduzidas de usuários e senhas:
 
 ```bash
@@ -43,8 +43,8 @@ echo -e "user\nmsfadmin\nadmin\nroot\nservice" > user.txt
 echo -e "123456\npassword\nmsfadmin\nadmin\nqwerty" > pass.txt
 ```
 
-### 4. Execução dos Testes Simulados
-4.1. Força Bruta em FTP
+## 4. Execução dos Testes Simulados
+### 4.1. Força Bruta em FTP
 Teste paralelo de combinações de usuário e senha contra o serviço FTP utilizando o módulo ftp do Medusa:
 
 ```bash
@@ -54,7 +54,7 @@ medusa -h 192.168.56.102 -U user.txt -P pass.txt -M ftp -t 6
 Resultado obtido: [ACCOUNT FOUND] Host: 192.168.56.102 User: msfadmin Password: msfadmin 
 Validação manual: Acesso confirmado via cliente ftp 192.168.56.102 utilizando a credencial descoberta.
 
-4.2. Automação de Tentativas em Formulário Web (DVWA)
+### 4.2. Automação de Tentativas em Formulário Web (DVWA)
 Com o DVWA configurado no nível de segurança Low, foram inspecionados os parâmetros da requisição (username, password, Login) e os cookies de sessão (PHPSESSID e security=low).
 
 ```bash
@@ -65,7 +65,7 @@ medusa -h 192.168.56.102 -U user.txt -P pass.txt -M http \
 ```
 Resultado obtido: Muitos falsos positivos
 
-Atenção! Teste de autenticação em formulário web (DVWA)
+# Atenção! Teste de autenticação em formulário web (DVWA)
 
 Durante o teste de força bruta contra o formulário /dvwa/login.php no alvo 192.168.56.102, observou-se que o comando original com parâmetros do tipo PAGE:, FORM: e FAIL= não corresponde à sintaxe esperada pelos módulos do Medusa v2.3. 
 O módulo http.mod foca em autenticação HTTP (BASIC, DIGEST, NTLM) sem suporte nativo a campos de formulário HTML e validação textual de falha de login, o que originou avisos de método inválido e falsos positivos na leitura das respostas. 
@@ -82,7 +82,7 @@ hydra -L user.txt -P pass.txt 192.168.56.102 http-post-form \
 Resultado obtido: Credencial válida identificada para o usuário admin.
 Validação manual: Autenticação realizada diretamente pela interface web do DVWA.
 
-4.3. Enumeração de Usuários e Password Spraying em SMB
+### 4.3. Enumeração de Usuários e Password Spraying em SMB
 Para evitar bloqueios por múltiplas tentativas em uma mesma conta, primeiro foram enumerados os usuários válidos do sistema via SMB e, em seguida, testada uma senha única contra toda a lista:
 
 Enumeração de contas:
@@ -104,7 +104,7 @@ Resultado obtido: Conta(s) válida(s) identificada(s) sem disparar bloqueio inte
 
 Validação manual: Listagem de compartilhamentos validada com ```smbclient -L //192.168.56.102 -U msfadmin```.
 
-### 5. Recomendações de Prevenção e Mitigação
+## 5. Recomendações de Prevenção e Mitigação
 
 Com base nas análises realizadas, as vulnerabilidades identificadas evidenciam lacunas críticas tanto nos mecanismos de autenticação quanto no controle de acesso e na visibilidade 
 do ambiente. Para elevar a postura de segurança e reduzir a superfície de ataque, recomenda-se a adoção das seguintes medidas de mitigação: No que diz respeito à política de credenciais, 
